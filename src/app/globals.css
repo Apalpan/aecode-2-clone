@@ -1,0 +1,193 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --ae-bg: #0e1121;
+  --ae-bg-deep: #0d0f1f;
+  --ae-surface: #13172f;
+  --ae-surface-raised: #1b1e3c;
+  --ae-border: #7c7edf;
+  --ae-text: #eef3f8;
+}
+
+@layer base {
+  * {
+    border-color: rgba(124, 126, 223, 0.18);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--ae-bg);
+    color: var(--ae-text);
+    font-feature-settings: "cv11", "ss01";
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background: rgba(109, 18, 227, 0.35);
+    color: #ffffff;
+  }
+
+  /* Focus ring obligatorio (DESIGN.md §8) */
+  :focus-visible {
+    outline: 2px solid #a6a7ff;
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  /* Scrollbar a tono con la marca */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #0b0e1a;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #2a2e57;
+    border-radius: 999px;
+    border: 2px solid #0b0e1a;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #3a4065;
+  }
+}
+
+@layer components {
+  .container-ae {
+    @apply mx-auto w-full max-w-content px-5 sm:px-8;
+  }
+
+  .eyebrow {
+    @apply inline-flex items-center gap-2 rounded-full border border-ae-border/30 bg-white/[0.03] px-3.5 py-1.5 font-label text-[11px] font-semibold uppercase tracking-[0.18em] text-ae-soft;
+  }
+
+  .text-gradient {
+    @apply bg-ae-tech bg-clip-text text-transparent;
+  }
+
+  .glass {
+    @apply border border-white/[0.08] bg-white/[0.04] backdrop-blur-xl;
+  }
+
+  /* Botones */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full font-semibold transition-all duration-200 focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-45;
+  }
+  .btn-lg {
+    @apply h-12 px-6 text-[15px];
+  }
+  .btn-md {
+    @apply h-10 px-5 text-sm;
+  }
+  .btn-primary {
+    @apply bg-ae-primary text-white shadow-[0_0_0_1px_rgba(166,167,255,0.25)] hover:-translate-y-0.5 hover:shadow-glow;
+    background-image: linear-gradient(90deg, #4465ee, #6d12e3);
+  }
+  .btn-secondary {
+    @apply border border-white/15 bg-white/[0.04] text-ae-text hover:border-ae-border/60 hover:bg-white/[0.07] hover:-translate-y-0.5;
+  }
+  .btn-success {
+    @apply bg-ae-green text-white hover:-translate-y-0.5 hover:shadow-glow-green;
+  }
+  .btn-ghost {
+    @apply text-ae-muted hover:text-ae-text;
+  }
+}
+
+@layer utilities {
+  /* Entrada por CSS (no depende de JS) — para contenido crítico above-the-fold.
+     fill-mode both deja el elemento en su estado final (visible) tras animar. */
+  @keyframes ae-fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(22px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  .reveal-up {
+    animation: ae-fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* Scroll reveal robusto: visible por defecto; solo se "arma" cuando hay JS. */
+  .reveal {
+    opacity: 1;
+  }
+  .js .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition:
+      opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+  }
+  .js .reveal[data-dir="down"] {
+    transform: translateY(-24px);
+  }
+  .js .reveal[data-dir="left"] {
+    transform: translateX(28px);
+  }
+  .js .reveal[data-dir="right"] {
+    transform: translateX(-28px);
+  }
+  .js .reveal[data-dir="none"] {
+    transform: none;
+  }
+  .js .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+
+  .bg-grid {
+    background-image: var(--tw-gradient-grid, none);
+  }
+  .mask-fade-b {
+    -webkit-mask-image: linear-gradient(to bottom, black 60%, transparent);
+    mask-image: linear-gradient(to bottom, black 60%, transparent);
+  }
+  .mask-fade-x {
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent,
+      black 12%,
+      black 88%,
+      transparent
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      black 12%,
+      black 88%,
+      transparent
+    );
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+  /* Sin movimiento: el contenido aparece de inmediato, nunca oculto. */
+  .js .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
